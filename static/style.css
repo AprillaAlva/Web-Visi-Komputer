@@ -1,0 +1,53 @@
+body {
+    background-color: #121212; 
+    color: #e0e0e0; 
+}
+
+.navbar {
+    box-shadow: 0 2px 4px rgba(0,0,0,.4); 
+}
+
+#main-content {
+    margin-top: 80px;
+    padding-bottom: 40px;
+}
+
+.card {
+    border-color: rgba(255, 255, 255, 0.15); 
+}
+
+.card-header {
+    background-color: rgba(255, 255, 255, 0.05); 
+    border-bottom-color: rgba(255, 255, 255, 0.15);
+}
+
+.offcanvas-body .nav-link {
+    font-size: 1.1rem;
+    color: #adb5bd; 
+    margin-bottom: 5px;
+    border-radius: 0.375rem; 
+}
+
+.offcanvas-body .nav-link i {
+    width: 30px;
+    margin-right: 8px;
+    color: #6c757d; 
+}
+
+.offcanvas-body .nav-link:hover {
+    background-color: #343a40; 
+    color: #f8f9fa;
+}
+
+.offcanvas-body .nav-link:hover i {
+    color: #f8f9fa; 
+}
+
+.offcanvas-body .nav-link.active {
+    font-weight: bold;
+    color: #fff; 
+}
+
+.offcanvas-body .nav-link.active i {
+    color: #fff; 
+}

@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Perhitungan GLCM - VisiKomputer{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">Perhitungan Fitur GLCM</h1>
+
+    <div class="row g-5">
+        <div class="col-md-6">
+            <h3>Input Gambar</h3>
+            
+            <form id="glcm-form">
+                <div class="mb-3">
+                    <label for="image-upload" class="form-label">1. Pilih Gambar:</label>
+                    <input class="form-control" type="file" id="image-upload" accept="image/png, image/jpeg, image/jpg" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="angles" class="form-label">2. Atur Pilihan Derajat:</label>
+                    <select class="form-select" id="angles">
+                        <option value="0, 45, 90, 135" selected>Semua (0°, 45°, 90°, 135°)</option>
+                        <option value="0, 90">Horizontal & Vertikal (0°, 90°)</option>
+                        <option value="45, 135">Diagonal (45°, 135°)</option>
+                        <option value="0">Hanya 0°</option>
+                        <option value="45">Hanya 45°</option>
+                        <option value="90">Hanya 90°</option>
+                        <option value="135">Hanya 135°</option>
+                    </select>
+                </div>
+
+                <button type="submit" id="process-button" class="btn btn-primary btn-lg w-100">
+                    Proses Gambar
+                </button>
+            </form>
+
+            <div class="mt-4">
+                <h4>Pratinjau Gambar Asli:</h4>
+                <img id="image-preview" src="#" alt="Pratinjau gambar Anda akan muncul di sini" class="img-fluid rounded" style="display: none; border: 1px solid #555;">
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <h3>Hasil Analisis</h3>
+            
+            <div id="results-container">
+                <div id="grayscale-image-output" class="mt-4" style="display: none;">
+                    <h4>Gambar Grayscale:</h4>
+                    <img id="grayscale-preview" src="#" alt="Gambar grayscale akan muncul di sini" class="img-fluid rounded" style="border: 1px solid #555;">
+                </div>
+                
+                <h4 class="mt-4" id="features-title" style="display: none;">Fitur Tekstur GLCM:</h4>
+                <div id="features-table-output" class="mt-3"></div>
+                
+                <div id="status-message" class="mt-3">
+                    <p class="text-body-secondary">Hasil perhitungan akan ditampilkan di sini.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const glcmForm = document.getElementById('glcm-form');
+        const imageUpload = document.getElementById('image-upload');
+        const imagePreview = document.getElementById('image-preview');
+        const anglesInput = document.getElementById('angles');
+        const processButton = document.getElementById('process-button');
+        
+        const grayscaleImageOutput = document.getElementById('grayscale-image-output');
+        const grayscalePreview = document.getElementById('grayscale-preview');
+        const featuresTitle = document.getElementById('features-title');
+        const featuresTableOutput = document.getElementById('features-table-output');
+        const statusMessage = document.getElementById('status-message');
+
+        imageUpload.addEventListener('change', function(e) {
+            const file = e.target.files[0]; 
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    imagePreview.src = event.target.result;
+                    imagePreview.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            } else {
+                imagePreview.style.display = 'none';
+            }
+            
+            grayscaleImageOutput.style.display = 'none';
+            featuresTitle.style.display = 'none';
+            featuresTableOutput.innerHTML = '';
+            statusMessage.innerHTML = '<p class="text-body-secondary">Hasil perhitungan akan ditampilkan di sini.</p>';
+        });
+
+        glcmForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const file = imageUpload.files[0];
+            const angles = anglesInput.value;
+
+            if (!file) {
+                alert('Silakan pilih gambar terlebih dahulu.');
+                return;
+            }
+
+            grayscaleImageOutput.style.display = 'none';
+            featuresTitle.style.display = 'none';
+            featuresTableOutput.innerHTML = '';
+            statusMessage.innerHTML = ''; 
+            processButton.disabled = true;
+            processButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Memproses...';
+
+            const formData = new FormData();
+            formData.append('image', file);
+            formData.append('angles', angles);
+
+            try {
+                const response = await fetch('/calculate_glcm', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json(); 
+
+                // loadingSpinner.style.display = 'none'; // (DIHAPUS)
+
+                if (response.ok) {
+                    // Tampilkan gambar grayscale
+                    grayscalePreview.src = data.grayscale_image;
+                    grayscaleImageOutput.style.display = 'block';
+                    
+                    // Tampilkan judul fitur
+                    featuresTitle.style.display = 'block';
+
+                    // Tampilkan tabel fitur
+                    let resultsHtml = '<table class="table table-bordered table-striped">';
+                    resultsHtml += '<thead><tr><th>Fitur</th><th>Nilai (Rata-rata)</th></tr></thead>';
+                    resultsHtml += '<tbody>';
+                    for (const featureName in data.features) {
+                        resultsHtml += `
+                            <tr>
+                                <td><strong>${featureName}</strong></td>
+                                <td>${data.features[featureName].toFixed(6)}</td>
+                            </tr>
+                        `;
+                    }
+                    resultsHtml += '</tbody></table>';
+                    featuresTableOutput.innerHTML = resultsHtml;
+
+                } else {
+                    throw new Error(data.error || 'Terjadi kesalahan yang tidak diketahui');
+                }
+
+            } catch (error) {
+                // loadingSpinner.style.display = 'none'; // (DIHAPUS)
+                statusMessage.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
+                console.error('Error:', error);
+            } finally {
+                // Apapun yang terjadi, aktifkan lagi tombolnya
+                processButton.disabled = false;
+                processButton.innerHTML = 'Proses Gambar';
+            }
+        });
+    });
+</script>
+{% endblock %}

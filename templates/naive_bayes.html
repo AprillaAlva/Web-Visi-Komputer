@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block title %}Naive Bayes - VisiKomputer{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">Algoritma Naive Bayes (Interaktif)</h1>
+    <p class="lead text-body-secondary">Kelola data latih dan lakukan prediksi secara real-time.</p>
+    <hr>
+
+    <ul class="nav nav-tabs mb-4" id="nbTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="computer-tab" data-bs-toggle="tab" data-bs-target="#computer-pane" type="button" role="tab">
+                Kasus 1: Beli Komputer
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="promo-tab" data-bs-toggle="tab" data-bs-target="#promo-pane" type="button" role="tab">
+                Kasus 2: Respon Promo
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="nbTabContent">
+        
+        <div class="tab-pane fade show active" id="computer-pane" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="card h-100 border-primary">
+                        <div class="card-header fw-bold bg-primary text-white d-flex justify-content-between align-items-center">
+                            <span>Dataset Pelatihan (Komputer)</span>
+                            <button class="btn btn-sm btn-light text-primary" onclick="resetComputerData()">Reset Default</button>
+                        </div>
+                        <div class="card-body">
+                            <form id="add-comp-form" class="row g-2 mb-3">
+                                <div class="col-3"><select class="form-select form-select-sm" id="new-c-usia"><option value="Muda">Muda</option><option value="Tengah">Tengah</option><option value="Tua">Tua</option></select></div>
+                                <div class="col-3"><select class="form-select form-select-sm" id="new-c-pend"><option value="Rendah">Rendah</option><option value="Sedang">Sedang</option><option value="Tinggi">Tinggi</option></select></div>
+                                <div class="col-3"><select class="form-select form-select-sm" id="new-c-pelajar"><option value="Ya">Ya</option><option value="Tidak">Tidak</option></select></div>
+                                <div class="col-3 d-flex">
+                                    <select class="form-select form-select-sm me-1" id="new-c-beli"><option value="Ya">Beli: Ya</option><option value="Tidak">Beli: Tidak</option></select>
+                                    <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-plus"></i></button>
+                                </div>
+                            </form>
+                            
+                            <div class="table-responsive" style="max-height: 400px;">
+                                <table class="table table-sm table-striped table-bordered text-center" id="table-computer">
+                                    <thead class="table-dark sticky-top">
+                                        <tr><th>Usia</th><th>Pendapatan</th><th>Pelajar</th><th>Beli?</th><th>Aksi</th></tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="card mb-3">
+                        <div class="card-header fw-bold">Test Case (Prediksi)</div>
+                        <div class="card-body">
+                            <form id="form-computer-predict">
+                                <div class="mb-2"><label>Usia</label><select class="form-select" id="c-usia"><option value="Muda">Muda</option><option value="Tengah">Tengah</option><option value="Tua">Tua</option></select></div>
+                                <div class="mb-2"><label>Pendapatan</label><select class="form-select" id="c-pendapatan"><option value="Rendah">Rendah</option><option value="Sedang">Sedang</option><option value="Tinggi">Tinggi</option></select></div>
+                                <div class="mb-3"><label>Pelajar?</label><select class="form-select" id="c-pelajar"><option value="Ya">Ya</option><option value="Tidak">Tidak</option></select></div>
+                                <button type="submit" class="btn btn-primary w-100">Latih & Prediksi</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header fw-bold">Hasil</div>
+                        <div class="card-body" id="result-computer">
+                            <p class="text-muted small">Klik tombol prediksi.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="promo-pane" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="card h-100 border-success">
+                        <div class="card-header fw-bold bg-success text-white d-flex justify-content-between align-items-center">
+                            <span>Dataset Pelatihan (Promo)</span>
+                            <button class="btn btn-sm btn-light text-success" onclick="resetPromoData()">Reset Default</button>
+                        </div>
+                        <div class="card-body">
+                             <form id="add-promo-form" class="row g-2 mb-3">
+                                <div class="col-3"><select class="form-select form-select-sm" id="new-p-peng"><option value="Rendah">Rendah</option><option value="Sedang">Sedang</option><option value="Tinggi">Tinggi</option></select></div>
+                                <div class="col-3"><select class="form-select form-select-sm" id="new-p-job"><option value="PNS">PNS</option><option value="Swasta">Swasta</option><option value="Mahasiswa">Mahasiswa</option></select></div>
+                                <div class="col-3"><select class="form-select form-select-sm" id="new-p-promo"><option value="Ada">Ada</option><option value="Tidak">Tidak</option></select></div>
+                                <div class="col-3 d-flex">
+                                    <select class="form-select form-select-sm me-1" id="new-p-beli"><option value="Ya">Beli: Ya</option><option value="Tidak">Beli: Tidak</option></select>
+                                    <button type="submit" class="btn btn-success btn-sm"><i class="bi bi-plus"></i></button>
+                                </div>
+                            </form>
+
+                            <div class="table-responsive" style="max-height: 400px;">
+                                <table class="table table-sm table-striped table-bordered text-center" id="table-promo">
+                                    <thead class="table-dark sticky-top">
+                                        <tr><th>Penghasilan</th><th>Pekerjaan</th><th>Promo</th><th>Beli?</th><th>Aksi</th></tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="card mb-3">
+                        <div class="card-header fw-bold">Test Case (Prediksi)</div>
+                        <div class="card-body">
+                            <form id="form-promo-predict">
+                                <div class="mb-2"><label>Penghasilan</label><select class="form-select" id="p-penghasilan"><option value="Rendah">Rendah</option><option value="Sedang">Sedang</option><option value="Tinggi">Tinggi</option></select></div>
+                                <div class="mb-2"><label>Pekerjaan</label><select class="form-select" id="p-pekerjaan"><option value="PNS">PNS</option><option value="Swasta">Swasta</option><option value="Mahasiswa">Mahasiswa</option></select></div>
+                                <div class="mb-3"><label>Status Promo</label><select class="form-select" id="p-promo"><option value="Ada">Ada</option><option value="Tidak">Tidak</option></select></div>
+                                <button type="submit" class="btn btn-success w-100">Bandingkan Manual vs Sklearn</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header fw-bold">Hasil Perbandingan</div>
+                        <div class="card-body" id="result-promo" style="max-height: 300px; overflow-y: auto;">
+                            <p class="text-muted small">Klik tombol prediksi.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // --- DATA GLOBAL ---
+    const defaultCompData = [
+        ["Muda", "Rendah", "Ya", "Tidak"], ["Muda", "Rendah", "Tidak", "Tidak"],
+        ["Muda", "Sedang", "Tidak", "Ya"], ["Tengah", "Rendah", "Ya", "Ya"],
+        ["Tengah", "Sedang", "Tidak", "Ya"], ["Tengah", "Tinggi", "Ya", "Ya"],
+        ["Tua", "Sedang", "Tidak", "Tidak"], ["Tua", "Tinggi", "Tidak", "Ya"],
+        ["Muda", "Tinggi", "Ya", "Ya"], ["Tua", "Rendah", "Tidak", "Tidak"],
+        ["Tengah", "Tinggi", "Tidak", "Ya"], ["Muda", "Sedang", "Ya", "Ya"]
+    ];
+
+    const defaultPromoData = [
+        {Penghasilan:'Tinggi',Pekerjaan:'PNS',Promo:'Ada','Bel!':'Ya'},
+        {Penghasilan:'Sedang',Pekerjaan:'Swasta',Promo:'Tidak','Bel!':'Tidak'},
+        {Penghasilan:'Rendah',Pekerjaan:'Mahasiswa',Promo:'Ada','Bel!':'Ya'},
+        {Penghasilan:'Tinggi',Pekerjaan:'Swasta',Promo:'Ada','Bel!':'Ya'},
+        {Penghasilan:'Sedang',Pekerjaan:'PNS',Promo:'Tidak','Bel!':'Tidak'},
+        {Penghasilan:'Rendah',Pekerjaan:'PNS',Promo:'Ada','Bel!':'Ya'},
+        {Penghasilan:'Tinggi',Pekerjaan:'Mahasiswa',Promo:'Tidak','Bel!':'Tidak'},
+        {Penghasilan:'Sedang',Pekerjaan:'Swasta',Promo:'Ada','Bel!':'Ya'},
+        {Penghasilan:'Rendah',Pekerjaan:'Swasta',Promo:'Tidak','Bel!':'Tidak'},
+        {Penghasilan:'Tinggi',Pekerjaan:'Swasta',Promo:'Ada','Bel!':'Ya'}
+    ];
+
+    let computerData = JSON.parse(JSON.stringify(defaultCompData));
+    let promoData = JSON.parse(JSON.stringify(defaultPromoData));
+
+    // --- FUNGSI HELPER ---
+    function renderComputerTable() {
+        const tbody = document.querySelector('#table-computer tbody');
+        tbody.innerHTML = '';
+        computerData.forEach((row, idx) => {
+            tbody.innerHTML += `<tr>
+                <td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td>
+                <td><span class="badge ${row[3]==='Ya'?'bg-success':'bg-danger'}">${row[3]}</span></td>
+                <td><button class="btn btn-xs btn-outline-danger py-0" onclick="delComp(${idx})">x</button></td>
+            </tr>`;
+        });
+    }
+
+    function renderPromoTable() {
+        const tbody = document.querySelector('#table-promo tbody');
+        tbody.innerHTML = '';
+        promoData.forEach((row, idx) => {
+            tbody.innerHTML += `<tr>
+                <td>${row.Penghasilan}</td><td>${row.Pekerjaan}</td><td>${row.Promo}</td>
+                <td><span class="badge ${row['Bel!']==='Ya'?'bg-success':'bg-danger'}">${row['Bel!']}</span></td>
+                <td><button class="btn btn-xs btn-outline-danger py-0" onclick="delPromo(${idx})">x</button></td>
+            </tr>`;
+        });
+    }
+
+    window.delComp = (idx) => { computerData.splice(idx, 1); renderComputerTable(); };
+    window.delPromo = (idx) => { promoData.splice(idx, 1); renderPromoTable(); };
+    window.resetComputerData = () => { computerData = JSON.parse(JSON.stringify(defaultCompData)); renderComputerTable(); };
+    window.resetPromoData = () => { promoData = JSON.parse(JSON.stringify(defaultPromoData)); renderPromoTable(); };
+
+    // --- MAIN EVENT LISTENERS ---
+    document.addEventListener('DOMContentLoaded', function() {
+        renderComputerTable();
+        renderPromoTable();
+
+        // 1. ADD DATA (KOMPUTER)
+        document.getElementById('add-comp-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            computerData.push([
+                document.getElementById('new-c-usia').value,
+                document.getElementById('new-c-pend').value,
+                document.getElementById('new-c-pelajar').value,
+                document.getElementById('new-c-beli').value
+            ]);
+            renderComputerTable();
+        });
+
+        // 2. PREDICT (KOMPUTER)
+        document.getElementById('form-computer-predict').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const resDiv = document.getElementById('result-computer');
+            resDiv.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Memproses...';
+            
+            if(computerData.length < 2) { resDiv.innerHTML = 'Data terlalu sedikit!'; return; }
+
+            const payload = {
+                dataset: computerData,
+                usia: document.getElementById('c-usia').value,
+                pendapatan: document.getElementById('c-pendapatan').value,
+                pelajar: document.getElementById('c-pelajar').value
+            };
+
+            try {
+                const res = await fetch('/run_nb_computer', {
+                    method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                
+                if(data.status === 'success') {
+                    let probHtml = '<ul class="mb-0">';
+                    for(const [k, v] of Object.entries(data.probability)) probHtml += `<li>${k}: ${(v*100).toFixed(2)}%</li>`;
+                    probHtml += '</ul>';
+
+                    // TAMPILAN DIPERBAIKI (DARK THEME)
+                    resDiv.innerHTML = `
+                        <div class="p-3 rounded border border-primary" style="background-color: #1a202c;">
+                            <h5 class="text-primary fw-bold">Hasil Prediksi</h5>
+                            <div class="fs-5 mb-3">Keputusan: <span class="badge bg-primary">${data.prediction}</span></div>
+                            <div class="p-2 rounded bg-black bg-opacity-25 border border-secondary">
+                                <small class="text-light d-block mb-1">Probabilitas:</small>
+                                <div class="text-info small">${probHtml}</div>
+                            </div>
+                        </div>
+                    `;
+                } else { resDiv.innerHTML = `<p class="text-danger">Error: ${data.message}</p>`; }
+            } catch(err) { resDiv.innerHTML = `<p class="text-danger">Error: ${err}</p>`; }
+        });
+
+        // 3. ADD DATA (PROMO)
+        document.getElementById('add-promo-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            promoData.push({
+                'Penghasilan': document.getElementById('new-p-peng').value,
+                'Pekerjaan': document.getElementById('new-p-job').value,
+                'Promo': document.getElementById('new-p-promo').value,
+                'Bel!': document.getElementById('new-p-beli').value
+            });
+            renderPromoTable();
+        });
+
+        // 4. PREDICT (PROMO)
+        document.getElementById('form-promo-predict').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const resDiv = document.getElementById('result-promo');
+            resDiv.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Loading...';
+            
+            if(promoData.length < 2) { resDiv.innerHTML = 'Data terlalu sedikit!'; return; }
+
+            const payload = {
+                dataset: promoData,
+                penghasilan: document.getElementById('p-penghasilan').value,
+                pekerjaan: document.getElementById('p-pekerjaan').value,
+                promo: document.getElementById('p-promo').value
+            };
+
+            try {
+                const res = await fetch('/run_nb_promo', {
+                    method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if(data.status === 'success') {
+                    let stepsHtml = '<ul class="small font-monospace mb-0 ps-3" style="color: #bbf;">';
+                    data.manual.steps.forEach(s => stepsHtml += `<li>${s}</li>`);
+                    stepsHtml += '</ul>';
+                    
+                    // TAMPILAN DIPERBAIKI (DARK THEME & KONTRAS TINGGI)
+                    resDiv.innerHTML = `
+                        <div class="mb-3 p-3 rounded border border-success" style="background-color: #1a202c;">
+                            <h6 class="text-success fw-bold border-bottom border-secondary pb-2">1. Manual (Laplace)</h6>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-light">Prediksi:</span>
+                                <span class="badge bg-success fs-6">${data.manual.prediction}</span>
+                            </div>
+                            <div class="small text-light mb-2">Posterior: <span class="text-warning">${JSON.stringify(data.manual.posterior)}</span></div>
+                            
+                            <details>
+                                <summary class="btn btn-sm btn-outline-secondary w-100 text-start">Lihat Langkah Perhitungan</summary>
+                                <div class="mt-2 p-2 bg-black rounded border border-secondary">
+                                    ${stepsHtml}
+                                </div>
+                            </details>
+                        </div>
+
+                        <div class="p-3 rounded border border-primary" style="background-color: #1a202c;">
+                            <h6 class="text-primary fw-bold border-bottom border-secondary pb-2">2. Scikit-Learn</h6>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-light">Prediksi:</span>
+                                <span class="badge bg-primary fs-6">${data.sklearn.prediction}</span>
+                            </div>
+                            <div class="small text-light">Probabilitas: <span class="text-info">${JSON.stringify(data.sklearn.probability)}</span></div>
+                        </div>
+                    `;
+                } else { resDiv.innerHTML = `<p class="text-danger">Error: ${data.message}</p>`; }
+            } catch(err) { resDiv.innerHTML = `<p class="text-danger">Error: ${err}</p>`; }
+        });
+    });
+</script>
+{% endblock %}

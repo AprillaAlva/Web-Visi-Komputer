@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Klasifikasi Daun (KNN) - VisiKomputer{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">Klasifikasi Daun (KNN)</h1>
+    <p class="lead text-body-secondary">Studi kasus berdasarkan Jurnal (Winandari, dkk. 2023) untuk klasifikasi Daun Jahe, Kunyit, dan Temulawak menggunakan fitur GLCM.</p>
+    <p>Anda bisa mendapatkan nilai fitur di bawah ini dari halaman <a href="/glcm">Perhitungan GLCM</a>.</p>
+    <hr>
+
+    <div class="row g-5">
+        <div class="col-md-6">
+            <h3>Input Fitur Manual</h3>
+            
+            <form id="knn-form">
+                <p>Masukkan 4 fitur GLCM utama:</p>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="f-contrast" class="form-label">Contrast:</label>
+                        <input type="number" class="form-control" id="f-contrast" value="0.25" step="0.01" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="f-correlation" class="form-label">Correlation:</label>
+                        <input type="number" class="form-control" id="f-correlation" value="0.85" step="0.01" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="f-homogeneity" class="form-label">Homogeneity:</label>
+                        <input type="number" class="form-control" id="f-homogeneity" value="0.88" step="0.01" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="f-energy" class="form-label">Energy:</label>
+                        <input type="number" class="form-control" id="f-energy" value="0.40" step="0.01" required>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+                
+                <div class="mb-3">
+                    <label for="k-value" class="form-label">Pilih Nilai K:</label>
+                    <select class="form-select" id="k-value">
+                        <option value="1">K = 1</option>
+                        <option value="3" selected>K = 3</option>
+                        <option value="5">K = 5</option>
+                        <option value="7">K = 7</option>
+                    </select>
+                </div>
+
+                <button type="submit" id="classify-button" class="btn btn-primary btn-lg w-100">
+                    Klasifikasikan
+                </button>
+            </form>
+        </div>
+
+        <div class="col-md-6">
+            <h3>Hasil Klasifikasi</h3>
+            
+            <div id="result-container" class="mt-3">
+                <p class="text-body-secondary">Hasil prediksi akan muncul di sini.</p>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const knnForm = document.getElementById('knn-form');
+        const resultContainer = document.getElementById('result-container');
+        const classifyButton = document.getElementById('classify-button');
+
+        knnForm.addEventListener('submit', async function(e) {
+            e.preventDefault(); 
+
+            // 1. Ambil semua nilai input
+            const contrast = parseFloat(document.getElementById('f-contrast').value);
+            const correlation = parseFloat(document.getElementById('f-correlation').value);
+            const homogeneity = parseFloat(document.getElementById('f-homogeneity').value);
+            const energy = parseFloat(document.getElementById('f-energy').value);
+            const k = parseInt(document.getElementById('k-value').value);
+
+            if (isNaN(contrast) || isNaN(correlation) || isNaN(homogeneity) || isNaN(energy)) {
+                resultContainer.innerHTML = `<div class="alert alert-danger">Semua input fitur harus diisi dengan angka.</div>`;
+                return;
+            }
+
+            classifyButton.disabled = true;
+            classifyButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Mengklasifikasi...';
+
+            // 2. Susun data untuk dikirim ke API
+            const payload = {
+                features: [contrast, correlation, homogeneity, energy],
+                k: k
+            };
+
+            try {
+                // 3. Kirim data ke backend Flask
+                const response = await fetch('/classify_leaf', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // 4. Tampilkan hasil jika sukses
+                    let neighborsHtml = '<ul>';
+                    data.neighbors.forEach(n => {
+                        neighborsHtml += `<li>Jarak: ${n[0].toFixed(4)}, Kelas: ${n[1]}</li>`;
+                    });
+                    neighborsHtml += '</ul>';
+
+                    resultContainer.innerHTML = `
+                        <div class="alert alert-success p-4">
+                            <h4 class="alert-heading">Prediksi: Daun ${data.prediction}</h4>
+                            <p>Berdasarkan ${data.k} tetangga terdekat, data input Anda diprediksi sebagai **${data.prediction}**.</p>
+                            <hr>
+                            <p class="mb-1"><strong>Detail Voting:</strong> ${JSON.stringify(data.votes)}</p>
+                            <p class="mb-0"><strong>Tetangga Terdekat:</strong></p>
+                            ${neighborsHtml}
+                        </div>
+                    `;
+                } else {
+                    throw new Error(data.error || 'Terjadi kesalahan');
+                }
+
+            } catch (error) {
+                resultContainer.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
+                console.error('Error:', error);
+            } finally {
+                classifyButton.disabled = false;
+                classifyButton.innerHTML = 'Klasifikasikan';
+            }
+        });
+    });
+</script>
+{% endblock %}
